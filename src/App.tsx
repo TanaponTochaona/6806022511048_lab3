@@ -27,10 +27,9 @@
 
 
 
-
 import { useState } from "react";
 import type { Equipment } from "./types";
-
+import { useDocumentTitle } from "./hooks/useDocumentTitle";
 import { loadItems, saveItems } from "./data/store";
 
 import {
@@ -47,6 +46,7 @@ import AddForm from "./components/AddForm";
 const USER_ID = "ก้อง";
 
 export default function App() {
+  const [open, setOpen] = useState(true);
   const [items, setItems] = useState<Equipment[]>(loadItems);
   const [message, setMessage] = useState("");
 
@@ -108,7 +108,11 @@ export default function App() {
     setMessage("");
   }
 
+  // นับจำนวนอุปกรณ์ที่ว่าง
   const available = listAvailable(items);
+
+  // เปลี่ยนชื่อแท็บ
+  useDocumentTitle(`ว่าง ${available.length} ชิ้น`);
 
   return (
     <main>
@@ -118,7 +122,11 @@ export default function App() {
         มีอุปกรณ์ {items.length} รายการ · ว่าง {available.length}
       </p>
 
-      <AddForm onAdd={handleAdd} />
+      <button onClick={() => setOpen(!open)}>
+        {open ? "ซ่อนฟอร์ม" : "เปิดฟอร์ม"}
+      </button>
+
+      {open && <AddForm onAdd={handleAdd} />}
 
       {message && <p role="alert">{message}</p>}
 
